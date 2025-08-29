@@ -24,9 +24,12 @@ class TranscriptionService {
                 throw new Error(`Audio file not found: ${audioFilePath}`);
             }
 
+            // Read the file and upload it directly
+            const audioData = fs.readFileSync(audioFilePath);
+            
             // Upload audio file and get transcription
             const transcript = await this.client.transcripts.transcribe({
-                audio_url: audioFilePath,
+                audio: audioData,  // Use audio data directly instead of file path
                 language_code: this.mapLanguageCode(language)
             });
 

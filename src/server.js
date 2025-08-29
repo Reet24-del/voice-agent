@@ -23,13 +23,21 @@ class VoiceAgentServer {
         this.wss = new WebSocket.Server({ server: this.server });
         this.port = process.env.PORT || 3000;
         
-        // Initialize services
-        this.transcriptionService = new TranscriptionService();
-        this.llmService = new LLMService();
-        this.chatHistoryService = new ChatHistoryService();
-        this.ttsService = new TTSService();
-        this.weatherService = new MultiProviderWeatherService();
-        this.mathService = new MathService();
+        // Ensure required directories exist
+        this.ensureDirectories();
+        
+        // Initialize services with error handling
+        try {
+            this.transcriptionService = new TranscriptionService();
+            this.llmService = new LLMService();
+            this.chatHistoryService = new ChatHistoryService();
+            this.ttsService = new TTSService();
+            this.weatherService = new MultiProviderWeatherService();
+            this.mathService = new MathService();
+        } catch (error) {
+            console.error('Error initializing services:', error);
+            // Continue with basic functionality even if some services fail
+        }
         
         // Active sessions
         this.activeSessions = new Map();
@@ -38,6 +46,24 @@ class VoiceAgentServer {
         this.setupFileUpload();
         this.setupRoutes();
         this.setupWebSocket();
+    }
+
+    ensureDirectories() {
+        // Create required directories if they don't exist
+        const requiredDirs = [
+            'temp',
+            'logs',
+            'logs/chat_history',
+            'public/audio'
+        ];
+        
+        requiredDirs.forEach(dir => {
+            const fullPath = path.join(__dirname, '..', dir);
+            if (!fs.existsSync(fullPath)) {
+                console.log(`Creating directory: ${dir}`);
+                fs.mkdirSync(fullPath, { recursive: true });
+            }
+        });
     }
 
     setupMiddleware() {
@@ -746,31 +772,47 @@ class VoiceAgentServer {
     }
 
     start() {
-        this.server.listen(this.port, () => {
+        this.server.listen(this.port, '0.0.0.0', () => {
             console.log(`🚀 Voice Agent Server started on port ${this.port}`);
             console.log(`📱 Web Interface: http://localhost:${this.port}`);
             console.log(`🔊 WebSocket: ws://localhost:${this.port}`);
             console.log(`📋 Health Check: http://localhost:${this.port}/health`);
+            console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
             
             // Check service configurations
             console.log('\n📊 Service Status:');
-            console.log(`- Transcription (OpenAI): ${this.transcriptionService.isConfigured() ? '✅' : '❌'}`);
-            console.log(`- LLM (OpenAI): ${this.llmService.isConfigured() ? '✅' : '❌'}`);
-            console.log(`- TTS (Murf): ${this.ttsService.isConfigured() ? '✅' : '⚠️  (Fallback available)'}`);
-            console.log(`- Weather (OpenWeather): ${this.weatherService.isConfigured() ? '✅' : '⚠️  (Optional feature)'}`); 
-            console.log(`- Math Service: ${this.mathService.isConfigured() ? '✅' : '❌'}`);;
+            try {
+                console.log(`- Transcription (AssemblyAI): ${this.transcriptionService?.isConfigured() ? '✅' : '❌'}`);
+                console.log(`- LLM (Gemini): ${this.llmService?.isConfigured() ? '✅' : '❌'}`);
+                console.log(`- TTS (Murf): ${this.ttsService?.isConfigured() ? '✅' : '⚠️  (Fallback available)'}`);
+                console.log(`- Weather: ${this.weatherService?.isConfigured() ? '✅' : '⚠️  (Optional feature)'}`); 
+                console.log(`- Math Service: ${this.mathService?.isConfigured() ? '✅' : '❌'}`);
+            } catch (error) {
+                console.error('Error checking service status:', error);
+            }
             
-            if (!this.transcriptionService.isConfigured() || !this.llmService.isConfigured()) {
+            if (!this.transcriptionService?.isConfigured() || !this.llmService?.isConfigured()) {
                 console.log('\n⚠️  Warning: Some core services are not configured. Please check your .env file.');
                 console.log('Copy .env.example to .env and add your API keys.');
             }
             
-            if (this.weatherService.isConfigured()) {
+            if (this.weatherService?.isConfigured()) {
                 console.log('\n🌤️  Weather feature is enabled! Ask about weather in any city.');
             }
             
-            if (this.mathService.isConfigured()) {
+            if (this.mathService?.isConfigured()) {
                 console.log('🔢 Math service is enabled! Ask for calculations, unit conversions, and percentage calculations.');
+            }
+        });
+        
+        this.server.on('error', (error) => {
+            console.error('Server error:', error);
+            if (error.code === 'EADDRINUSE') {
+                console.log(`Port ${this.port} is already in use. Trying port ${this.port + 1}...`);
+                this.port = this.port + 1;
+                this.start();
+            } else {
+                process.exit(1);
             }
         });
     }
