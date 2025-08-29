@@ -4,7 +4,8 @@
   "description": "ARIA - Advanced Conversational AI Assistant with weather updates, transcription, LLM processing, TTS, and audio streaming",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node src/server-production.js",
+    "start:original": "node src/server.js",
     "start:minimal": "node server-minimal.js",
     "dev": "nodemon src/server.js",
     "build": "echo 'No build step required for Node.js app'",
