@@ -1,7 +1,7 @@
 {
-  "name": "aria-voice-assistant",
+  "name": "chatflow-voice-assistant",
   "version": "1.0.0",
-  "description": "ARIA - Advanced Conversational AI Assistant with weather updates, transcription, LLM processing, TTS, and audio streaming",
+  "description": "ChatFlow - Advanced Conversational AI Assistant with weather updates, transcription, LLM processing, TTS, and audio streaming",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server-production.js",

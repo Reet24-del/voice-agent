@@ -1,4 +1,4 @@
-# Voice Agent - Conversational AI Assistant
+# ChatFlow - Conversational AI Assistant
 
 A complete voice-enabled conversational AI assistant that integrates speech-to-text, language model processing, text-to-speech, and real-time audio streaming.
 

@@ -605,14 +605,14 @@ class VoiceAgentServerProduction {
 
     start() {
         this.server.listen(this.port, '0.0.0.0', () => {
-            console.log(`🚀 Voice Agent Server (Production) started on port ${this.port}`);
+            console.log(`🚀 ChatFlow Voice Agent Server (Production) started on port ${this.port}`);
             console.log(`📱 Web Interface: http://localhost:${this.port}`);
             console.log(`📋 Health Check: http://localhost:${this.port}/health`);
             console.log(`🔧 Test Endpoint: http://localhost:${this.port}/test`);
             console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
             
             // Summary of available features
-            console.log('\n🎯 Available Features:');
+            console.log('\n🎯 ChatFlow Available Features:');
             console.log(`- Basic Chat: ✅ (Always available)`);
             console.log(`- Voice Transcription: ${this.services.transcription ? '✅' : '❌'}`);
             console.log(`- AI Responses: ${this.services.llm ? '✅' : '❌ (Using fallback)'}`);
@@ -621,7 +621,7 @@ class VoiceAgentServerProduction {
             console.log(`- Math Calculations: ${this.services.math ? '✅' : '❌'}`);
             
             const coreServicesWorking = this.services.llm;
-            console.log(`\n${coreServicesWorking ? '✅ Core services operational!' : '⚠️ Running in limited mode'}`);
+            console.log(`\n${coreServicesWorking ? '✅ ChatFlow core services operational!' : '⚠️ ChatFlow running in limited mode'}`);
         });
         
         this.server.on('error', (error) => {
